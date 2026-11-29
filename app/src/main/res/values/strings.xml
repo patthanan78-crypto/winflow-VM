@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">WinPulse VM</string>
+    <string name="nav_vms">VMs</string>
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_optimizer">Rating &amp; Boost</string>
+    <string name="nav_hardware">Hardware</string>
+    <string name="action_boot_vm">Boot VM</string>
+    <string name="action_create_vm">New Windows VM</string>
+    <string name="action_reup_rating">Re-Up to Strongest CPU &amp; GPU</string>
+    <string name="action_attach_iso">Attach ISO / Disk Image</string>
+    <string name="label_win11_gpu_default">RTX 2080 by Indivia</string>
+</resources>

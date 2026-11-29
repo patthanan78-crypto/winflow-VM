@@ -1,0 +1,6 @@
+{
+  "name": "WinPulse VM",
+  "description": "High-performance Android virtual machine workstation for Windows OS profiles with hardware telemetry, zero-lag rating optimizer, and Indivia RTX 2080 driver acceleration for Windows 11.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

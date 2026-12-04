@@ -2,8 +2,10 @@ name: Build Debug APK
 
 on:
   push:
-    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -50,10 +52,21 @@ jobs:
           curl -fsSL https://services.gradle.org/distributions/gradle-9.3.1-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           /tmp/gradle-9.3.1/bin/gradle :app:assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk winpulse-vm.apk
 
-      - name: Upload Debug APK
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: winpulse-vm-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: winpulse-vm.apk
           if-no-files-found: error
+
+      - name: Publish Direct APK to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes || true
+          gh release create latest winpulse-vm.apk \
+            --title "WinPulse VM (Latest APK)" \
+            --notes "Direct APK download built automatically from the repository."

@@ -32,9 +32,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Computer
@@ -42,12 +44,16 @@ import androidx.compose.material.icons.rounded.DiscFull
 import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -88,6 +94,11 @@ import com.example.data.HostHardwareTelemetry
 import com.example.data.VmProfile
 import com.example.ui.components.DriverBadgePill
 import com.example.ui.components.MetricProgressRow
+import com.example.ui.screens.vm_apps.BrowserFlavor
+import com.example.ui.screens.vm_apps.VmBrowserWindow
+import com.example.ui.screens.vm_apps.VmGameMode
+import com.example.ui.screens.vm_apps.VmGamesArcadeWindow
+import com.example.ui.screens.vm_apps.VmGeminiWindow
 import com.example.ui.theme.AmberBoost
 import com.example.ui.theme.CarbonSurface
 import com.example.ui.theme.ElectricCyan
@@ -121,6 +132,11 @@ private sealed interface ConsoleWindowTarget {
 }
 
 private enum class VmAppWindow(val title: String, val icon: ImageVector) {
+    CHROME("Google Chrome", Icons.Rounded.Public),
+    FIREFOX("Mozilla Firefox", Icons.Rounded.Language),
+    GEMINI("Gemini AI", Icons.Rounded.AutoAwesome),
+    BLOCKCRAFT("BlockCraft (Voxel)", Icons.Rounded.SportsEsports),
+    OBBY_BLOX("Obby Blox (Parkour)", Icons.Rounded.VideogameAsset),
     APP_STORE("App Store (.wpk)", Icons.Rounded.Storefront),
     TASK_MANAGER("Task Manager & GPU", Icons.Rounded.Speed),
     TERMINAL("PowerShell / CMD", Icons.Rounded.Terminal),
@@ -441,6 +457,23 @@ fun VmConsoleScreen(
                                 ) {
                                     when (window) {
                                         is ConsoleWindowTarget.BuiltIn -> when (window.window) {
+                                            VmAppWindow.CHROME -> VmBrowserWindow(
+                                                initialFlavor = BrowserFlavor.CHROME
+                                            )
+                                            VmAppWindow.FIREFOX -> VmBrowserWindow(
+                                                initialFlavor = BrowserFlavor.FIREFOX
+                                            )
+                                            VmAppWindow.GEMINI -> VmGeminiWindow(
+                                                vm = vm
+                                            )
+                                            VmAppWindow.BLOCKCRAFT -> VmGamesArcadeWindow(
+                                                vm = vm,
+                                                initialMode = VmGameMode.BLOCKCRAFT
+                                            )
+                                            VmAppWindow.OBBY_BLOX -> VmGamesArcadeWindow(
+                                                vm = vm,
+                                                initialMode = VmGameMode.OBBY_BLOX
+                                            )
                                             VmAppWindow.APP_STORE -> VmAppStoreWindow(
                                                 vm = vm,
                                                 onInstallPackage = onInstallPackage,
@@ -543,7 +576,10 @@ fun VmConsoleScreen(
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .horizontalScroll(rememberScrollState())
                         ) {
                             Surface(
                                 onClick = { startMenuOpen = !startMenuOpen },
@@ -590,6 +626,8 @@ fun VmConsoleScreen(
                                 }
                             }
                         }
+
+                        Spacer(modifier = Modifier.width(8.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(

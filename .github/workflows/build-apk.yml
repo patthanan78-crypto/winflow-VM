@@ -66,7 +66,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete latest --yes || true
+          gh release delete latest --yes --cleanup-tag || true
           gh release create latest winpulse-vm.apk \
-            --title "WinPulse VM (Latest APK)" \
-            --notes "Direct APK download built automatically from the repository."
+            --title "WinPulse VM v1.1 (Latest APK)" \
+            --notes "Updated APK with Google Chrome, Mozilla Firefox, Gemini AI (Firebase AI Logic), BlockCraft, and Obby Blox."

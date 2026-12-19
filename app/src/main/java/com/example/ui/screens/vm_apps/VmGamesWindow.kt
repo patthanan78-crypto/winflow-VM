@@ -86,6 +86,10 @@ private enum class VoxelBlock(
 fun VmGamesArcadeWindow(
     vm: VmProfile,
     initialMode: VmGameMode,
+    onOpenServerWebsite: () -> Unit = {},
+    onOpenRobligStudio: () -> Unit = {},
+    autoOpenMcMultiplayer: Boolean = false,
+    onConsumeAutoOpenMc: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var mode by remember(initialMode) { mutableStateOf(initialMode) }
@@ -115,7 +119,7 @@ fun VmGamesArcadeWindow(
                         modifier = Modifier.testTag("game_mode_${game.name.lowercase()}")
                     ) {
                         Text(
-                            text = if (game == VmGameMode.BLOCKCRAFT) "BlockCraft (Voxel)" else "Obby Blox (Parkour)",
+                            text = if (game == VmGameMode.BLOCKCRAFT) "BlockCraft 3D" else "Obby Blox 3D Online",
                             style = MaterialTheme.typography.labelLarge,
                             color = if (selected) IndiviaEmerald else Color(0xFFCBD5E1),
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -137,8 +141,16 @@ fun VmGamesArcadeWindow(
                 .fillMaxWidth()
         ) {
             when (mode) {
-                VmGameMode.BLOCKCRAFT -> BlockCraftSandbox()
-                VmGameMode.OBBY_BLOX -> ObbyBloxParkour()
+                VmGameMode.BLOCKCRAFT -> VmBlockCraft3DScreen(
+                    vm = vm,
+                    onOpenServerWebsite = onOpenServerWebsite,
+                    autoOpenMultiplayer = autoOpenMcMultiplayer,
+                    onConsumeAutoOpen = onConsumeAutoOpenMc
+                )
+                VmGameMode.OBBY_BLOX -> VmObbyBlox3DScreen(
+                    vm = vm,
+                    onOpenRobligStudio = onOpenRobligStudio
+                )
             }
         }
     }

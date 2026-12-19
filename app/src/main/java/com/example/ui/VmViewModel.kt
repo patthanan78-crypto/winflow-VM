@@ -56,6 +56,7 @@ data class VmUiState(
             OsCategory.ALL -> vms
             OsCategory.MODERN -> vms.filter { it.edition.category == OsCategory.MODERN }
             OsCategory.CLASSIC -> vms.filter { it.edition.category == OsCategory.CLASSIC }
+            OsCategory.WINFLOW -> vms.filter { it.edition.category == OsCategory.WINFLOW }
         }
 
     val selectedOptimizerVm: VmProfile?

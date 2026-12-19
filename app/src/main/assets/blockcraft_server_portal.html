@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlockCraft Host — Free 3D Minecraft Servers</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0f1a2e;
+      --border: #1e2f4f;
+      --cyan: #22d3ee;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 18px;
+      background: radial-gradient(circle at top right, #0e243f, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .shell { max-width: 760px; margin: 0 auto; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .cube {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: linear-gradient(135deg, var(--emerald), #059669);
+      display: grid; place-items: center; font-weight: 900; color: #022c22;
+    }
+    .badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      color: var(--emerald); background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      background: #081224; color: var(--text); border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--cyan); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+    button {
+      border: 0; border-radius: 10px; padding: 11px 16px; font-weight: 700;
+      font-size: 14px; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(90deg, var(--emerald), var(--cyan)); color: #04131d; }
+    .btn-ghost { background: #162440; color: var(--text); border: 1px solid var(--border); }
+    #status {
+      margin-top: 12px; padding: 11px 13px; border-radius: 10px;
+      background: #0a1426; border: 1px solid var(--border);
+      font-size: 13px; color: var(--muted); display: none;
+    }
+    #status.ok { display: block; color: var(--emerald); border-color: rgba(52, 211, 153, 0.5); }
+    #status.warn { display: block; color: var(--amber); border-color: rgba(251, 191, 36, 0.5); }
+    .code-pill {
+      display: inline-block; padding: 4px 10px; border-radius: 8px;
+      font-family: monospace; font-size: 15px; font-weight: 800; letter-spacing: 2px;
+      background: rgba(34, 211, 238, 0.14); color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+    }
+    .note { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="cube">BC</div>
+        <div>
+          <div style="font-weight:800;font-size:17px;">BlockCraft Free Server Host</div>
+          <div style="font-size:12px;color:var(--muted);">free.blockcraft.vm &bull; Instant Online 3D Voxel Hosting</div>
+        </div>
+      </div>
+      <span class="badge">$0.00 / FREE FOREVER</span>
+    </header>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="srvName">Server Name</label>
+          <input id="srvName" type="text" maxlength="40" value="My Free 3D SMP" />
+        </div>
+        <div>
+          <label for="srvMode">Game Mode</label>
+          <select id="srvMode">
+            <option value="CREATIVE">Creative (Unlimited Blocks)</option>
+            <option value="SURVIVAL">Survival (Hearts &amp; Hunger)</option>
+          </select>
+        </div>
+        <div>
+          <label for="srvMax">Max Players (2-20)</label>
+          <input id="srvMax" type="number" min="2" max="20" value="12" />
+        </div>
+        <div>
+          <label for="srvSeed">World Terrain Seed</label>
+          <input id="srvSeed" type="number" value="1337" />
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label for="srvMotd">Message of the Day (MOTD)</label>
+        <input id="srvMotd" type="text" maxlength="120" value="Built for free on BlockCraft VM Host!" />
+      </div>
+
+      <div class="row">
+        <button class="btn-primary" onclick="launchServer()">Create Free Server Now</button>
+        <button class="btn-ghost" onclick="regenCode()">New Join Code</button>
+        <span style="font-size:12px;color:var(--muted);">Join Code: <span id="joinCode" class="code-pill">------</span></span>
+      </div>
+
+      <div id="status"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:6px;">How It Works</div>
+      <p class="note">
+        1. Configure your free 3D server above and click <strong>Create Free Server Now</strong>.<br />
+        2. Your server syncs blocks, player positions, and chat online inside <strong>BlockCraft 3D Multiplayer</strong>.<br />
+        3. Share the 6-character Join Code with friends so they can join your world directly from their VM!
+      </p>
+      <p class="note" style="margin-top:8px;">
+        Note: This portal creates real online servers for <strong>BlockCraft 3D</strong> inside WinPulse VM.
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let currentCode = "";
+
+    function regenCode() {
+      let c = "";
+      for (let i = 0; i < 6; i++) c += CHARS[Math.floor(Math.random() * CHARS.length)];
+      currentCode = c;
+      document.getElementById("joinCode").textContent = c;
+    }
+
+    function showStatus(msg, cls) {
+      const el = document.getElementById("status");
+      el.className = cls;
+      el.textContent = msg;
+    }
+
+    function launchServer() {
+      const name = document.getElementById("srvName").value.trim() || "My Free 3D SMP";
+      const mode = document.getElementById("srvMode").value;
+      const maxPlayers = Math.max(2, Math.min(20, parseInt(document.getElementById("srvMax").value || "12", 10)));
+      const seed = parseInt(document.getElementById("srvSeed").value || "1337", 10);
+      const motd = document.getElementById("srvMotd").value.trim();
+
+      if (window.BlockCraftPortal && typeof window.BlockCraftPortal.createServer === "function") {
+        const res = window.BlockCraftPortal.createServer(name, mode, seed, maxPlayers, motd, currentCode);
+        if (res === "OK") {
+          showStatus("Server '" + name + "' queued! Code: " + currentCode + " — launching BlockCraft Multiplayer...", "ok");
+        } else {
+          showStatus(res, "warn");
+        }
+      } else {
+        showStatus("Blueprint ready! Open BlockCraft 3D -> Multiplayer and enter code " + currentCode + " to finish hosting.", "warn");
+      }
+    }
+
+    regenCode();
+  </script>
+</body>
+</html>

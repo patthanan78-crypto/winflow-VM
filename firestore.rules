@@ -1,0 +1,286 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // Validation helpers
+    function isValidMcServer(data) {
+      return data.joinCode is string && data.joinCode.size() >= 4 && data.joinCode.size() <= 10 &&
+             data.joinCode.matches('^[A-Z0-9]+$') &&
+             data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+             data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 40 &&
+             data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+             data.mode in ['SURVIVAL', 'CREATIVE'] &&
+             data.seed is int &&
+             data.maxPlayers is int && data.maxPlayers >= 2 && data.maxPlayers <= 20 &&
+             data.publicServer is bool &&
+             (!('motd' in data) || data.motd == null || (data.motd is string && data.motd.size() <= 120)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMcBlock(data) {
+      return data.x is int && data.x >= -16 && data.x <= 32 &&
+             data.y is int && data.y >= 0 && data.y <= 24 &&
+             data.z is int && data.z >= -16 && data.z <= 32 &&
+             data.blockId is string && data.blockId.size() >= 1 && data.blockId.size() <= 24 &&
+             data.publicServer is bool &&
+             data.updatedBy is string && data.updatedBy == request.auth.uid &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMcPlayer(data, pathUserId) {
+      return data.userId is string && data.userId == pathUserId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+             data.x is number && data.x >= -64 && data.x <= 64 &&
+             data.y is number && data.y >= -16 && data.y <= 64 &&
+             data.z is number && data.z >= -64 && data.z <= 64 &&
+             data.yaw is number &&
+             data.colorHex is int &&
+             data.publicServer is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMcMessage(data) {
+      return data.senderId is string && data.senderId == request.auth.uid &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 32 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 160 &&
+             data.publicServer is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidRobligGame(data) {
+      return data.creatorId is string && data.creatorId.size() >= 1 && data.creatorId.size() <= 128 &&
+             data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 40 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 40 &&
+             (!('description' in data) || data.description == null || (data.description is string && data.description.size() <= 180)) &&
+             data.skyTheme in ['DAY', 'CYBER', 'SUNSET', 'VOID'] &&
+             data.published is bool &&
+             data.parts is list && data.parts.size() <= 60 &&
+             (data.parts.size() == 0 || data.parts[0] is map) &&
+             data.playCount is int && data.playCount >= 0 && data.playCount <= 1000000000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRobligPlayer(data, pathUserId) {
+      return data.userId is string && data.userId == pathUserId && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+             data.x is number && data.x >= -128 && data.x <= 128 &&
+             data.y is number && data.y >= -64 && data.y <= 128 &&
+             data.z is number && data.z >= -128 && data.z <= 128 &&
+             data.yaw is number &&
+             data.colorHex is int &&
+             data.score is int && data.score >= 0 && data.score <= 1000000 &&
+             data.active is bool &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidRobligMessage(data) {
+      return data.senderId is string && data.senderId == request.auth.uid &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 32 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 160 &&
+             data.published is bool &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // ------------------------------------------------------------------
+    // 1. BlockCraft Multiplayer Servers
+    // ------------------------------------------------------------------
+    match /mc_servers/{serverId} {
+      allow get: if isSignedIn() && isValidId(serverId) &&
+                    (existing().publicServer == true || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (resource.data.publicServer == true || resource.data.ownerId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(serverId) &&
+                       incoming().ownerId == request.auth.uid &&
+                       incoming().keys().hasAll(['joinCode', 'ownerId', 'ownerName', 'name', 'mode', 'seed', 'maxPlayers', 'publicServer', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['joinCode', 'ownerId', 'ownerName', 'name', 'mode', 'seed', 'maxPlayers', 'publicServer', 'motd', 'createdAt', 'updatedAt']) &&
+                       isValidMcServer(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(serverId) &&
+                       isValidMcServer(incoming()) &&
+                       existing().ownerId == request.auth.uid &&
+                       incoming().ownerId == existing().ownerId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().joinCode == existing().joinCode &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'mode', 'maxPlayers', 'publicServer', 'motd', 'updatedAt']);
+
+      allow delete: if isSignedIn() && isValidId(serverId) && existing().ownerId == request.auth.uid;
+
+      // Synced voxel block edits (denormalized publicServer == true for zero-get() list queries)
+      match /blocks/{blockKey} {
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(blockKey) &&
+                      existing().publicServer == true;
+        allow list: if isSignedIn() && resource.data.publicServer == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(serverId) && isValidId(blockKey) &&
+                         incoming().publicServer == true &&
+                         incoming().keys().hasAll(['x', 'y', 'z', 'blockId', 'publicServer', 'updatedBy', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['x', 'y', 'z', 'blockId', 'publicServer', 'updatedBy', 'updatedAt']) &&
+                         isValidMcBlock(incoming()) &&
+                         exists(/databases/$(database)/documents/mc_servers/$(serverId));
+
+        allow update: if isSignedIn() &&
+                         isValidId(serverId) && isValidId(blockKey) &&
+                         isValidMcBlock(incoming()) &&
+                         incoming().publicServer == true &&
+                         incoming().x == existing().x &&
+                         incoming().y == existing().y &&
+                         incoming().z == existing().z &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['blockId', 'updatedBy', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(blockKey) &&
+                         existing().updatedBy == request.auth.uid;
+      }
+
+      // Real-time online players in server
+      match /players/{userId} {
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(userId) &&
+                      (existing().publicServer == true || request.auth.uid == userId);
+        allow list: if isSignedIn() && resource.data.publicServer == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(serverId) && isValidId(userId) &&
+                         request.auth.uid == userId &&
+                         incoming().publicServer == true &&
+                         incoming().keys().hasAll(['userId', 'displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'publicServer', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'publicServer', 'updatedAt']) &&
+                         isValidMcPlayer(incoming(), userId) &&
+                         exists(/databases/$(database)/documents/mc_servers/$(serverId));
+
+        allow update: if isSignedIn() &&
+                         isValidId(serverId) && isValidId(userId) &&
+                         isValidMcPlayer(incoming(), userId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().publicServer == true &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'publicServer', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(userId) &&
+                         request.auth.uid == userId;
+      }
+
+      // In-server chat messages
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(serverId) && isValidId(messageId) &&
+                      existing().publicServer == true;
+        allow list: if isSignedIn() && resource.data.publicServer == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(serverId) && isValidId(messageId) &&
+                         incoming().publicServer == true &&
+                         incoming().keys().hasAll(['senderId', 'senderName', 'text', 'publicServer', 'createdAt']) &&
+                         incoming().keys().hasOnly(['senderId', 'senderName', 'text', 'publicServer', 'createdAt']) &&
+                         isValidMcMessage(incoming()) &&
+                         exists(/databases/$(database)/documents/mc_servers/$(serverId));
+
+        allow delete: if isSignedIn() && isValidId(serverId) && isValidId(messageId) &&
+                         existing().senderId == request.auth.uid;
+      }
+    }
+
+    // ------------------------------------------------------------------
+    // 2. Roblig Studio & Obby Blox Online Experiences
+    // ------------------------------------------------------------------
+    match /roblig_games/{gameId} {
+      allow get: if isSignedIn() && isValidId(gameId) &&
+                    (existing().published == true || existing().creatorId == request.auth.uid);
+      allow list: if isSignedIn() &&
+                     (resource.data.published == true || resource.data.creatorId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(gameId) &&
+                       incoming().creatorId == request.auth.uid &&
+                       incoming().keys().hasAll(['creatorId', 'creatorName', 'title', 'skyTheme', 'published', 'parts', 'playCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['creatorId', 'creatorName', 'title', 'description', 'skyTheme', 'published', 'parts', 'playCount', 'createdAt', 'updatedAt']) &&
+                       isValidRobligGame(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(gameId) &&
+                       isValidRobligGame(incoming()) &&
+                       incoming().creatorId == existing().creatorId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (existing().creatorId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'skyTheme', 'published', 'parts', 'playCount', 'updatedAt'])) ||
+                         (existing().published == true &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['playCount', 'updatedAt']) &&
+                          incoming().playCount == existing().playCount + 1)
+                       );
+
+      allow delete: if isSignedIn() && isValidId(gameId) && existing().creatorId == request.auth.uid;
+
+      // Online players inside a Roblig / Obby Blox experience
+      match /players/{userId} {
+        allow get: if isSignedIn() && isValidId(gameId) && isValidId(userId) &&
+                      (existing().active == true || request.auth.uid == userId);
+        allow list: if isSignedIn() && resource.data.active == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(gameId) && isValidId(userId) &&
+                         request.auth.uid == userId &&
+                         incoming().active == true &&
+                         incoming().keys().hasAll(['userId', 'displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'score', 'active', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'score', 'active', 'updatedAt']) &&
+                         isValidRobligPlayer(incoming(), userId);
+
+        allow update: if isSignedIn() &&
+                         isValidId(gameId) && isValidId(userId) &&
+                         isValidRobligPlayer(incoming(), userId) &&
+                         request.auth.uid == userId &&
+                         incoming().userId == existing().userId &&
+                         incoming().active == true &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'x', 'y', 'z', 'yaw', 'colorHex', 'score', 'active', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(gameId) && isValidId(userId) &&
+                         request.auth.uid == userId;
+      }
+
+      // In-game chat messages inside a Roblig / Obby Blox experience
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(gameId) && isValidId(messageId) &&
+                      existing().published == true;
+        allow list: if isSignedIn() && resource.data.published == true;
+
+        allow create: if isSignedIn() &&
+                         isValidId(gameId) && isValidId(messageId) &&
+                         incoming().published == true &&
+                         incoming().keys().hasAll(['senderId', 'senderName', 'text', 'published', 'createdAt']) &&
+                         incoming().keys().hasOnly(['senderId', 'senderName', 'text', 'published', 'createdAt']) &&
+                         isValidRobligMessage(incoming());
+
+        allow delete: if isSignedIn() && isValidId(gameId) && isValidId(messageId) &&
+                         existing().senderId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ package com.example.ui.screens.vm_apps
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
@@ -87,7 +88,10 @@ enum class BrowserFlavor(
 
 private data class BookmarkItem(val title: String, val url: String)
 
+const val BLOCKCRAFT_SERVER_PORTAL_URL = "file:///android_asset/blockcraft_server_portal.html"
+
 private val QuickBookmarks = listOf(
+    BookmarkItem("MC Server Host", BLOCKCRAFT_SERVER_PORTAL_URL),
     BookmarkItem("Google", "https://www.google.com"),
     BookmarkItem("DuckDuckGo", "https://duckduckgo.com"),
     BookmarkItem("Wikipedia", "https://en.m.wikipedia.org"),
@@ -100,11 +104,14 @@ private val QuickBookmarks = listOf(
 @Composable
 fun VmBrowserWindow(
     initialFlavor: BrowserFlavor,
+    initialUrl: String? = null,
+    onCreateServerFromWeb: ((name: String, mode: String, seed: Long, maxPlayers: Long, motd: String, joinCode: String) -> String)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val startUrl = initialUrl ?: initialFlavor.homeUrl
     var activeFlavor by remember(initialFlavor) { mutableStateOf(initialFlavor) }
-    var addressText by remember(initialFlavor) { mutableStateOf(initialFlavor.homeUrl) }
+    var addressText by remember(initialFlavor, startUrl) { mutableStateOf(startUrl) }
     var loadProgress by remember { mutableIntStateOf(0) }
     var isLoading by remember { mutableStateOf(false) }
     var canGoBack by remember { mutableStateOf(false) }
@@ -118,6 +125,22 @@ fun VmBrowserWindow(
             settings.loadWithOverviewMode = true
             settings.builtInZoomControls = true
             settings.displayZoomControls = false
+            if (onCreateServerFromWeb != null) {
+                addJavascriptInterface(
+                    object {
+                        @JavascriptInterface
+                        fun createServer(
+                            name: String,
+                            mode: String,
+                            seed: Long,
+                            maxPlayers: Long,
+                            motd: String,
+                            joinCode: String
+                        ): String = onCreateServerFromWeb(name, mode, seed, maxPlayers, motd, joinCode)
+                    },
+                    "BlockCraftPortal"
+                )
+            }
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
@@ -125,6 +148,7 @@ fun VmBrowserWindow(
                 ): Boolean {
                     val uri = request?.url ?: return false
                     val scheme = uri.scheme?.lowercase()
+                    if (uri.toString().startsWith("file:///android_asset/")) return false
                     return scheme != "http" && scheme != "https"
                 }
 
@@ -147,7 +171,7 @@ fun VmBrowserWindow(
                     loadProgress = newProgress
                 }
             }
-            loadUrl(initialFlavor.homeUrl)
+            loadUrl(startUrl)
         }
     }
 
@@ -162,7 +186,7 @@ fun VmBrowserWindow(
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return
         val resolvedUrl = when {
-            trimmed.startsWith("http://") || trimmed.startsWith("https://") -> trimmed
+            trimmed.startsWith("http://") || trimmed.startsWith("https://") || trimmed.startsWith("file:///android_asset/") -> trimmed
             trimmed.contains(".") && !trimmed.contains(" ") -> "https://$trimmed"
             else -> activeFlavor.searchTemplate + android.net.Uri.encode(trimmed)
         }

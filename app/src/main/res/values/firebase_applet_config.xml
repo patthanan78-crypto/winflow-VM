@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-winflowv-53a2ae9c-617f-44eb-9459-fb3f8771b44f</string>
     <string name="recaptcha_site_key" translatable="false">6Ld4Wj8uAAAAACZADEYLgSQW9lYpbyiPLVC1MwBr</string>
 </resources>

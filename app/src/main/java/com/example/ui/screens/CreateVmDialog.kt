@@ -115,13 +115,13 @@ fun CreateVmDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "New Windows Virtual Machine",
+                    text = "New Virtual Machine",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(
-                    text = "Select Windows OS Edition",
+                    text = "Select Windows or Custom Winflow OS Edition",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -138,24 +138,32 @@ fun CreateVmDialog(
                                     .coerceAtMost(telemetry.recommendedMaxVmRamMb)
                                     .coerceAtLeast(edition.minRamMb.coerceAtMost(telemetry.recommendedMaxVmRamMb))
                                 storageGb = edition.defaultStorageGb
-                                if (edition.isWindows11) {
+                                if (edition.isWindows11 || edition.winflowVersion >= 16) {
                                     selectedGpu = GpuDriverProfile.INDIVIA_RTX_2080
                                 }
                             },
                             label = { Text(edition.shortName) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = ElectricCyan.copy(alpha = 0.2f),
-                                selectedLabelColor = ElectricCyan
+                                selectedContainerColor = if (edition.isWinflow) IndiviaEmerald.copy(alpha = 0.22f) else ElectricCyan.copy(alpha = 0.2f),
+                                selectedLabelColor = if (edition.isWinflow) IndiviaEmerald else ElectricCyan
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = active,
                                 borderColor = SubtleBorder,
-                                selectedBorderColor = ElectricCyan
+                                selectedBorderColor = if (edition.isWinflow) IndiviaEmerald else ElectricCyan
                             ),
                             modifier = Modifier.testTag("create_edition_${edition.key}")
                         )
                     }
+                }
+
+                if (selectedEdition.usesFloatingTaskbar) {
+                    Text(
+                        text = "${selectedEdition.displayName} includes the custom Floating Taskbar and Windflow Boot Screen.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = IndiviaEmerald
+                    )
                 }
 
                 OutlinedTextField(

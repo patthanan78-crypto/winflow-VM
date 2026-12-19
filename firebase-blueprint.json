@@ -1,0 +1,135 @@
+{
+  "entities": {
+    "McServer": {
+      "title": "BlockCraft Multiplayer Server",
+      "description": "Free user-created online voxel server for 3D BlockCraft.",
+      "type": "object",
+      "properties": {
+        "joinCode": { "type": "string", "description": "6-character uppercase server join code." },
+        "ownerId": { "type": "string", "description": "UID of the player who created the server." },
+        "ownerName": { "type": "string", "description": "Display name of the server owner." },
+        "name": { "type": "string", "description": "Server display name." },
+        "mode": { "type": "string", "enum": ["SURVIVAL", "CREATIVE"] },
+        "seed": { "type": "integer", "description": "Terrain generation seed." },
+        "maxPlayers": { "type": "integer", "description": "Max concurrent players allowed." },
+        "publicServer": { "type": "boolean", "description": "Whether the server is discoverable online." },
+        "motd": { "type": "string", "description": "Optional message of the day." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["joinCode", "ownerId", "ownerName", "name", "mode", "seed", "maxPlayers", "publicServer", "createdAt", "updatedAt"]
+    },
+    "McBlockDelta": {
+      "title": "BlockCraft Voxel Delta",
+      "description": "Shared block placement or removal inside a multiplayer server.",
+      "type": "object",
+      "properties": {
+        "x": { "type": "integer" },
+        "y": { "type": "integer" },
+        "z": { "type": "integer" },
+        "blockId": { "type": "string" },
+        "publicServer": { "type": "boolean" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["x", "y", "z", "blockId", "publicServer", "updatedBy", "updatedAt"]
+    },
+    "McOnlinePlayer": {
+      "title": "BlockCraft Online Player",
+      "description": "Real-time 3D position and appearance of a player inside a server.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "yaw": { "type": "number" },
+        "colorHex": { "type": "integer" },
+        "publicServer": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "x", "y", "z", "yaw", "colorHex", "publicServer", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "Online Game Chat Message",
+      "description": "Chat message sent inside a BlockCraft server or Obby Blox experience.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "publicServer": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "createdAt"]
+    },
+    "RobligGame": {
+      "title": "Roblig Studio Experience",
+      "description": "3D game experience created and published with Roblig Studio for Obby Blox Online.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "skyTheme": { "type": "string", "enum": ["DAY", "CYBER", "SUNSET", "VOID"] },
+        "published": { "type": "boolean" },
+        "parts": { "type": "array" },
+        "playCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "title", "skyTheme", "published", "parts", "playCount", "createdAt", "updatedAt"]
+    },
+    "RobligOnlinePlayer": {
+      "title": "Obby Blox Online Player",
+      "description": "Real-time 3D player position and score inside an Obby Blox / Roblig game.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" },
+        "yaw": { "type": "number" },
+        "colorHex": { "type": "integer" },
+        "score": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "x", "y", "z", "yaw", "colorHex", "score", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/mc_servers/{serverId}": {
+      "schema": "McServer",
+      "description": "Free online 3D BlockCraft multiplayer servers."
+    },
+    "/mc_servers/{serverId}/blocks/{blockKey}": {
+      "schema": "McBlockDelta",
+      "description": "Real-time synced voxel edits in a BlockCraft server."
+    },
+    "/mc_servers/{serverId}/players/{userId}": {
+      "schema": "McOnlinePlayer",
+      "description": "Online player positions inside a BlockCraft server."
+    },
+    "/mc_servers/{serverId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Chat messages inside a BlockCraft server."
+    },
+    "/roblig_games/{gameId}": {
+      "schema": "RobligGame",
+      "description": "Published 3D games created in Roblig Studio."
+    },
+    "/roblig_games/{gameId}/players/{userId}": {
+      "schema": "RobligOnlinePlayer",
+      "description": "Live players running inside an Obby Blox / Roblig game."
+    },
+    "/roblig_games/{gameId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "In-game chat messages inside an Obby Blox / Roblig game."
+    }
+  }
+}

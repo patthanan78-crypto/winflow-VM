@@ -68,5 +68,5 @@ jobs:
         run: |
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest winpulse-vm.apk \
-            --title "WinPulse VM v1.1 (Latest APK)" \
-            --notes "Updated APK with Google Chrome, Mozilla Firefox, Gemini AI (Firebase AI Logic), BlockCraft, and Obby Blox."
+            --title "WinPulse VM v1.3 (Latest APK)" \
+            --notes "Added custom Winflow OS (1 Beginner/Home Pro/Expert to 19 Noob/Original/Pro) with floating taskbar from Winflow 16+, animated OS boot screens for all Windows & Winflow editions, black back-screen display resize & Eye-Comfort Zoom (down to 14px minimum), and resizable multitasking windows with Exit, Shrink/Expand, and Put-in-Taskbar buttons."

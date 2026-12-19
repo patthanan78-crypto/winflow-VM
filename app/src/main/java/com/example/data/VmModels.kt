@@ -9,7 +9,8 @@ enum class WindowsEdition(
     val minRamMb: Int,
     val defaultRamMb: Int,
     val defaultStorageGb: Int,
-    val usesModernDesktop: Boolean
+    val usesModernDesktop: Boolean,
+    val winflowVersion: Int = 0
 ) {
     WIN_11_PRO(
         key = "win11_pro",
@@ -99,6 +100,126 @@ enum class WindowsEdition(
         defaultStorageGb = 16,
         usesModernDesktop = false
     ),
+    WINFLOW_1_BEGINNER(
+        key = "winflow_1_beginner",
+        displayName = "Winflow 1 Beginner",
+        shortName = "Winflow 1 Beg",
+        buildTag = "Windflow 1.0 • Custom",
+        category = OsCategory.WINFLOW,
+        minRamMb = 512,
+        defaultRamMb = 2048,
+        defaultStorageGb = 24,
+        usesModernDesktop = false,
+        winflowVersion = 1
+    ),
+    WINFLOW_1_HOME_PRO(
+        key = "winflow_1_home_pro",
+        displayName = "Winflow 1 Home Pro",
+        shortName = "Winflow 1 Home",
+        buildTag = "Windflow 1.2 • Custom",
+        category = OsCategory.WINFLOW,
+        minRamMb = 1024,
+        defaultRamMb = 4096,
+        defaultStorageGb = 32,
+        usesModernDesktop = false,
+        winflowVersion = 1
+    ),
+    WINFLOW_1_EXPERT(
+        key = "winflow_1_expert",
+        displayName = "Winflow 1 Expert",
+        shortName = "Winflow 1 Exp",
+        buildTag = "Windflow 1.9 • Custom",
+        category = OsCategory.WINFLOW,
+        minRamMb = 2048,
+        defaultRamMb = 6144,
+        defaultStorageGb = 48,
+        usesModernDesktop = true,
+        winflowVersion = 1
+    ),
+    WINFLOW_16_NOOB(
+        key = "winflow_16_noob",
+        displayName = "Winflow 16 Noob",
+        shortName = "Winflow 16 Noob",
+        buildTag = "Windflow 16.0 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 2048,
+        defaultRamMb = 4096,
+        defaultStorageGb = 48,
+        usesModernDesktop = true,
+        winflowVersion = 16
+    ),
+    WINFLOW_16_PRO(
+        key = "winflow_16_pro",
+        displayName = "Winflow 16 Pro",
+        shortName = "Winflow 16 Pro",
+        buildTag = "Windflow 16.4 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 2048,
+        defaultRamMb = 6144,
+        defaultStorageGb = 64,
+        usesModernDesktop = true,
+        winflowVersion = 16
+    ),
+    WINFLOW_17_ORIGINAL(
+        key = "winflow_17_original",
+        displayName = "Winflow 17 Original",
+        shortName = "Winflow 17",
+        buildTag = "Windflow 17.0 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 4096,
+        defaultRamMb = 6144,
+        defaultStorageGb = 64,
+        usesModernDesktop = true,
+        winflowVersion = 17
+    ),
+    WINFLOW_18_PRO(
+        key = "winflow_18_pro",
+        displayName = "Winflow 18 Pro",
+        shortName = "Winflow 18 Pro",
+        buildTag = "Windflow 18.2 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 4096,
+        defaultRamMb = 8192,
+        defaultStorageGb = 64,
+        usesModernDesktop = true,
+        winflowVersion = 18
+    ),
+    WINFLOW_19_NOOB(
+        key = "winflow_19_noob",
+        displayName = "Winflow 19 Noob",
+        shortName = "Winflow 19 Noob",
+        buildTag = "Windflow 19.0 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 2048,
+        defaultRamMb = 4096,
+        defaultStorageGb = 48,
+        usesModernDesktop = true,
+        winflowVersion = 19
+    ),
+    WINFLOW_19_ORIGINAL(
+        key = "winflow_19_original",
+        displayName = "Winflow 19 Original",
+        shortName = "Winflow 19",
+        buildTag = "Windflow 19.1 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 4096,
+        defaultRamMb = 8192,
+        defaultStorageGb = 64,
+        usesModernDesktop = true,
+        winflowVersion = 19
+    ),
+    WINFLOW_19_PRO(
+        key = "winflow_19_pro",
+        displayName = "Winflow 19 Pro",
+        shortName = "Winflow 19 Pro",
+        buildTag = "Windflow 19.5 • Dock",
+        category = OsCategory.WINFLOW,
+        minRamMb = 4096,
+        defaultRamMb = 8192,
+        defaultStorageGb = 80,
+        usesModernDesktop = true,
+        winflowVersion = 19
+    ),
     CUSTOM_ISO(
         key = "custom_iso",
         displayName = "Custom Windows ISO",
@@ -114,6 +235,12 @@ enum class WindowsEdition(
     val isWindows11: Boolean
         get() = this == WIN_11_PRO || this == WIN_11_HOME
 
+    val isWinflow: Boolean
+        get() = winflowVersion > 0
+
+    val usesFloatingTaskbar: Boolean
+        get() = winflowVersion >= 16
+
     companion object {
         fun fromKey(key: String): WindowsEdition =
             entries.firstOrNull { it.key == key } ?: WIN_11_PRO
@@ -123,7 +250,8 @@ enum class WindowsEdition(
 enum class OsCategory(val label: String) {
     ALL("All OS"),
     MODERN("Modern (10/11)"),
-    CLASSIC("Classic (XP–8.1)")
+    CLASSIC("Classic (XP–8.1)"),
+    WINFLOW("Winflow (Custom)")
 }
 
 enum class GpuDriverProfile(
